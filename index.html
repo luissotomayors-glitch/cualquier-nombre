@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COMIC SIX SEVEN // ARCHIVO MALDITO</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      cursor: crosshair;
+    }
+
+    body {
+      background-color: #030000;
+      color: #b30000;
+      font-family: Impact, 'Arial Black', 'Haettenschweiler', sans-serif;
+      line-height: 1.35;
+      overflow-x: hidden;
+      min-height: 100vh;
+      /* Textura sangrienta y líneas de escaneo */
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(130, 0, 0, 0.25) 0%, transparent 35%),
+        radial-gradient(circle at 85% 60%, rgba(160, 0, 0, 0.2) 0%, transparent 40%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.94),
+          rgba(0, 0, 0, 0.94) 2px,
+          #0d0000 2px,
+          #0d0000 4px
+        );
+    }
+
+    /* Viñeta roja/negra extrema en bordes */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      box-shadow: inset 0 0 110px #000000, inset 0 0 35px #590000;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Goteo de sangre en el borde superior de la pantalla */
+    .blood-drip-bar {
+      width: 100%;
+      height: 14px;
+      background-color: #8a0000;
+      box-shadow: 0 4px 15px #ff0000;
+      position: relative;
+    }
+
+    .blood-drip-bar::after {
+      content: "";
+      position: absolute;
+      top: 14px;
+      left: 0;
+      width: 100%;
+      height: 28px;
+      background: radial-gradient(circle at 5% 0, #8a0000 12px, transparent 13px),
+                  radial-gradient(circle at 18% 0, #660000 18px, transparent 19px),
+                  radial-gradient(circle at 34% 0, #990000 10px, transparent 11px),
+                  radial-gradient(circle at 52% 0, #7a0000 22px, transparent 23px),
+                  radial-gradient(circle at 71% 0, #8a0000 14px, transparent 15px),
+                  radial-gradient(circle at 89% 0, #590000 20px, transparent 21px);
+      pointer-events: none;
+    }
+
+    .wrapper {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 35px 20px 25px;
+    }
+
+    /* 1. CABECERA */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 3px solid #7a0000;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .brand h1 {
+      font-size: 2.7rem;
+      color: #ff0000;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-shadow: 3px 3px 0px #2b0000, -1px -1px 0px #ff4d4d, 0 0 18px #b30000;
+      animation: jitter 4s infinite;
+    }
+
+    .brand span {
+      display: block;
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: bold;
+      font-size: 0.8rem;
+      color: #990000;
+      letter-spacing: 3px;
+    }
+
+    .top-nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .top-nav a {
+      color: #cc0000;
+      text-decoration: none;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .top-nav a:hover {
+      color: #000000;
+      background-color: #ff0000;
+      box-shadow: 0 0 12px #ff0000;
+    }
+
+    /* 2. MENÚ DE 7 COLUMNAS */
+    .archive-menu {
+      background-color: #0f0000;
+      border: 2px solid #660000;
+      box-shadow: inset 0 0 25px #2b0000;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 14px;
+      margin-bottom: 35px;
+    }
+
+    .menu-col h2 {
+      font-size: 0.95rem;
+      color: #ff1a1a;
+      letter-spacing: 1px;
+      border-bottom: 2px solid #4d0000;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .menu-col ul {
+      list-style: none;
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: bold;
+    }
+
+    .menu-col li {
+      margin-bottom: 5px;
+    }
+
+    .menu-col a {
+      color: #990000;
+      text-decoration: none;
+      font-size: 0.78rem;
+      display: block;
+    }
+
+    .menu-col a:hover {
+      color: #ff0000;
+      text-shadow: 0 0 6px #ff0000;
+      transform: translateX(3px);
+    }
+
+    .corrupted {
+      text-decoration: line-through;
+      color: #4d0000 !important;
+    }
+
+    /* 3. FICHA PRINCIPAL DEL CÓMIC: PORTADA A LA IZQUIERDA + PRECIO Y AÑADIR AL CARRITO A LA DERECHA */
+    .product-hero {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 30px;
+      background-color: #0a0000;
+      border: 3px solid #8a0000;
+      box-shadow: 0 0 30px rgba(138, 0, 0, 0.35), inset 0 0 40px #1f0000;
+      padding: 25px;
+      margin-bottom: 45px;
+      align-items: stretch;
+    }
+
+    /* Columna Izquierda: Portada de Charly García con Rayos Radiales */
+    .charly-cover {
+      position: relative;
+      width: 100%;
+      min-height: 430px;
+      border: 2px solid #cc0000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: repeating-conic-gradient(
+        from 0deg,
+        #000000 0deg 4.5deg,
+        #660000 4.5deg 9deg
+      );
+    }
+
+    .charly-cover::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, transparent 28%, #000000 96%);
+      z-index: 1;
+    }
+
+    .charly-silhouette {
+      position: relative;
+      z-index: 2;
+      height: 380px;
+      filter: drop-shadow(0 0 18px #000000);
+      animation: breathe 4.5s ease-in-out infinite;
+    }
+
+    .cover-stamp {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      z-index: 3;
+      background-color: rgba(0, 0, 0, 0.92);
+      border: 2px solid #b30000;
+      padding: 8px 14px;
+    }
+
+    .cover-stamp .artist {
+      font-size: 1.25rem;
+      color: #ff1a1a;
+      letter-spacing: 3px;
+      display: block;
+    }
+
+    .cover-stamp .sub {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: bold;
+      font-size: 0.72rem;
+      color: #990000;
+      letter-spacing: 3px;
+    }
+
+    /* Columna Derecha: Título brutal, Precio al costado y Botón Añadir al Carrito abajo */
+    .product-details {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 2px dashed #4d0000;
+      padding-left: 25px;
+    }
+
+    .badge-blood {
+      display: inline-block;
+      background-color: #660000;
+      color: #000000;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      width: fit-content;
+    }
+
+    .product-title {
+      font-size: 2.6rem;
+      color: #ff0000;
+      line-height: 1.05;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-shadow: 3px 3px 0px #2b0000, 0 0 12px #990000;
+      margin-bottom: 14px;
+    }
+
+    .product-desc {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: bold;
+      font-size: 0.88rem;
+      color: #b30000;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .specs-list {
+      list-style: none;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.8rem;
+      color: #8a0000;
+      border-top: 1px solid #3d0000;
+      border-bottom: 1px solid #3d0000;
+      padding: 12px 0;
+      margin-bottom: 20px;
+    }
+
+    .specs-list li {
+      margin-bottom: 4px;
+    }
+
+    .specs-list strong {
+      color: #e60000;
+    }
+
+    /* Caja de Precio + Botón Añadir al Carrito debajo */
+    .purchase-box {
+      background-color: #140000;
+      border: 2px solid #8a0000;
+      padding: 18px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .price-label {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: bold;
+      font-size: 0.85rem;
+      color: #990000;
+      letter-spacing: 2px;
+    }
+
+    .main-price {
+      font-size: 2.5rem;
+      color: #ff0000;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 0px #000000, 0 0 10px #cc0000;
+    }
+
+    .btn-cart-brutal {
+      width: 100%;
+      padding: 16px 20px;
+      background-color: #990000;
+      color: #000000;
+      border: 2px solid #ff0000;
+      font-family: Impact, 'Arial Black', sans-serif;
+      font-size: 1.45rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      transition: all 0.12s;
+      box-shadow: 0 5px 0 #3d0000;
+    }
+
+    .btn-cart-brutal:hover {
+      background-color: #ff0000;
+      color: #000000;
+      box-shadow: 0 0 25px #ff0000;
+      transform: translateY(-2px);
+    }
+
+    .btn-cart-brutal:active {
+      transform: translateY(2px);
+    }
+
+    .cart-feedback {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: bold;
+      font-size: 0.78rem;
+      color: #ff3333;
+      margin-top: 10px;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    /* 4. VENTAS CRUZADAS (STICKERS, DISCO BANDA SONORA Y PINES) */
+    .cross-sell-section {
+      margin-bottom: 45px;
+      border-top: 3px solid #660000;
+      padding-top: 25px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .section-header h3 {
+      font-size: 1.5rem;
+      color: #ff0000;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0px #2b0000;
+    }
+
+    .section-header span {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: bold;
+      font-size: 0.8rem;
+      color: #8a0000;
+    }
+
+    .merch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .merch-card {
+      background-color: #0a0000;
+      border: 2px solid #590000;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.15s;
+    }
+
+    .merch-card:hover {
+      border-color: #ff0000;
+      background-color: #140000;
+      box-shadow: 0 0 18px rgba(255, 0, 0, 0.25);
+    }
+
+    .merch-visual {
+      height: 150px;
+      border: 1px dashed #4d0000;
+      background-color: #030000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .merch-tag {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: bold;
+      font-size: 0.7rem;
+      background-color: #660000;
+      color: #000000;
+      padding: 2px 6px;
+    }
+
+    .merch-card h4 {
+      color: #ff1a1a;
+      font-size: 1.25rem;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .merch-card p {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: bold;
+      color: #990000;
+      font-size: 0.8rem;
+      margin-bottom: 15px;
+      line-height: 1.4;
+    }
+
+    .merch-footer {
+      border-top: 2px solid #330000;
+      padding-top: 12px;
+    }
+
+    .merch-price-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .merch-price {
+      color: #ff0000;
+      font-size: 1.4rem;
+      letter-spacing: 1px;
+    }
+
+    .btn-merch-add {
+      width: 100%;
+      background-color: #2b0000;
+      color: #ff1a1a;
+      border: 1px solid #990000;
+      padding: 8px 10px;
+      font-family: Impact, 'Arial Black', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: all 0.12s;
+    }
+
+    .btn-merch-add:hover {
+      background-color: #cc0000;
+      color: #000000;
+      border-color: #ff0000;
+    }
+
+    /* 5. PIE DE PÁGINA */
+    footer {
+      border-top: 3px solid #660000;
+      background-color: #080000;
+      padding: 25px 20px;
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: bold;
+      font-size: 0.78rem;
+      color: #8a0000;
+    }
+
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: #b30000;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: #ff0000;
+      text-decoration: underline;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid #2b0000;
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: #590000;
+    }
+
+    /* Responsivo */
+    @media (max-width: 860px) {
+      .product-hero { grid-template-columns: 1fr; }
+      .product-details { border-left: none; border-top: 2px dashed #4d0000; padding-left: 0; padding-top: 20px; }
+      .archive-menu { grid-template-columns: repeat(3, 1fr); }
+      .merch-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .archive-menu { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @keyframes jitter {
+      0%, 94%, 100% { transform: translate(0, 0); }
+      95% { transform: translate(-3px, 1px); }
+      96% { transform: translate(3px, -2px); }
+      97% { transform: translate(-2px, -1px); }
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra superior con goteo de sangre -->
+  <div class="blood-drip-bar"></div>
+
+  <div class="wrapper">
+    <!-- 1. CABECERA -->
+    <header>
+      <div class="brand">
+        <h1>COMIC SIX SEVEN</h1>
+        <span>SITIO OFICIAL // ARCHIVO SANGRIENTO #067</span>
+      </div>
+      <nav class="top-nav">
+        <a href="#noticias">NOTICIAS</a>
+        <a href="#biografia">BIOGRAFÍA</a>
+        <a href="#eventos">EVENTOS</a>
+        <a href="#tienda">ENLACES</a>
+        <a href="#contacto">CARRITO (<span id="cart-count">0</span>)</a>
+      </nav>
+    </header>
+
+    <!-- 2. MENÚ DE 7 COLUMNAS -->
+    <nav class="archive-menu" aria-label="Índice del cómic">
+      <div class="menu-col">
+        <h2>Tomo I: Umbral</h2>
+        <ul>
+          <li><a href="#">Ficha Técnica</a></li>
+          <li><a href="#">Fotos</a></li>
+          <li><a href="#">Videos</a></li>
+          <li><a href="#">Gira</a></li>
+        </ul>
+      </div>
+
+      <div class="menu-col">
+        <h2>Tomo II: 67 Pasos</h2>
+        <ul>
+          <li><a href="#">Ficha Técnica</a></li>
+          <li><a href="#">Fotos</a></li>
+          <li><a href="#">Videos</a></li>
+          <li><a href="#">Extras</a></li>
+          <li><a href="#">Gira</a></li>
+          <li><a href="#">DVD</a></li>
+        </ul>
+      </div>
+
+      <div class="menu-col">
+        <h2>Tomo III: Sin Rostro</h2>
+        <ul>
+          <li><a href="#">Ficha Técnica</a></li>
+          <li><a href="#">Videos</a></li>
+          <li><a href="#">Extras</a></li>
+        </ul>
+      </div>
+
+      <div class="menu-col">
+        <h2>Tomo IV: La Grieta</h2>
+        <ul>
+          <li><a href="#">Ficha Técnica</a></li>
+          <li><a href="#">Fotos</a></li>
+          <li><a href="#">Videos</a></li>
+          <li><a href="#">Extras</a></li>
+        </ul>
+      </div>
+
+      <div class="menu-col">
+        <h2>Tomo V: Sótano</h2>
+        <ul>
+          <li><a href="#">Ficha Técnica</a></li>
+          <li><a href="#">Fotos</a></li>
+          <li><a href="#">Videos</a></li>
+          <li><a href="#">Extras</a></li>
+        </ul>
+      </div>
+
+      <div class="menu-col">
+        <h2>Otros Tomos</h2>
+        <ul>
+          <li><a href="#">14 Episodios Malditos</a></li>
+          <li><a href="#">Edición Tokio | Subsuelo</a></li>
+          <li><a href="#">Satélite Six Seven</a></li>
+          <li><a href="#">Archivo Infinito</a></li>
+          <li><a href="#">Viñetas Elegidas 93 04</a></li>
+          <li><a href="#">11 Cintas Sinfónicas</a></li>
+          <li><a href="#" class="corrupted">+Página 67</a></li>
+        </ul>
+      </div>
+
+      <div class="menu-col">
+        <h2>Otros Proyectos</h2>
+        <ul>
+          <li><a href="#">Say No More</a></li>
+          <li><a href="#">Frecuencia 0</a></li>
+          <li><a href="#">Plan V</a></li>
+          <li><a href="#">Tinta Negra</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- 3. CÓMIC PEGADO A LA IZQUIERDA + PRECIO AL COSTADO + AÑADIR AL CARRITO ABAJO -->
+    <main>
+      <section class="product-hero">
+        <!-- IZQUIERDA: Portada de Charly García -->
+        <div class="charly-cover">
+          <svg class="charly-silhouette" viewBox="0 0 240 340" xmlns="http://www.w3.org/2000/svg">
+            <!-- Cabello alborotado -->
+            <path d="M90 55 C75 40, 85 20, 105 25 C115 12, 138 15, 142 32 C158 30, 165 50, 152 65 C160 75, 150 92, 140 90 L95 88 C82 85, 80 68, 90 55 Z" fill="#000000" stroke="#ff0000" stroke-width="1.8"/>
+            <!-- Rostro y gafas -->
+            <path d="M98 55 L142 55 L140 88 C135 102, 108 102, 102 88 Z" fill="#080000" stroke="#990000" stroke-width="1.2"/>
+            <rect x="101" y="62" width="16" height="10" fill="#000000" stroke="#ff0000" stroke-width="1.4"/>
+            <rect x="122" y="62" width="16" height="10" fill="#000000" stroke="#ff0000" stroke-width="1.4"/>
+            <line x1="117" y1="66" x2="122" y2="66" stroke="#ff0000" stroke-width="1.4"/>
+            <!-- Bigote bicolor -->
+            <path d="M108 82 L120 82 L120 87 L107 87 Z" fill="#ff0000"/>
+            <path d="M120 82 L132 82 L133 87 L120 87 Z" fill="#330000"/>
+            <!-- Cuerpo -->
+            <path d="M98 100 L65 130 L45 190 L62 195 L82 148 L88 225 L75 335 L98 335 L115 235 L125 235 L138 335 L160 335 L148 220 L155 145 L182 195 L198 188 L170 122 L138 100 Z" fill="#000000" stroke="#cc0000" stroke-width="1.8"/>
+            <!-- Brazalete rojo SNM -->
+            <rect x="158" y="146" width="16" height="11" transform="rotate(24 158 146)" fill="#ff0000" stroke="#000000" stroke-width="0.8"/>
+            <text x="160" y="154" transform="rotate(24 158 146)" fill="#000000" font-size="6" font-weight="bold" font-family="monospace">SNM</text>
+            <!-- Guitarra eléctrica cruzada -->
+            <path d="M55 185 L185 110 L192 118 L65 196 Z" fill="#1a0000" stroke="#ff0000" stroke-width="1.5"/>
+            <path d="M75 162 C60 155, 45 170, 52 188 C58 205, 80 212, 95 198 C105 188, 102 172, 90 165 Z" fill="#000000" stroke="#ff0000" stroke-width="1.8"/>
+            <line x1="65" y1="182" x2="188" y2="113" stroke="#990000" stroke-width="1"/>
+          </svg>
+
+          <div class="cover-stamp">
+            <span class="artist">CHARLY GARCÍA</span>
+            <span class="sub">[ EDICIÓN MALDITA // 67 ]</span>
+          </div>
+        </div>
+
+        <!-- DERECHA (AL COSTADO): Título, descripción, PRECIO y abajo AÑADIR AL CARRITO -->
+        <div class="product-details">
+          <div>
+            <span class="badge-blood">TIRADA LIMITADA // 67 COPIAS</span>
+            <h2 class="product-title">COMIC SIX SEVEN: EDICIÓN SANGRIENTA</h2>
+            <p class="product-desc">
+              Ejemplar físico impreso en papel negro con tinta roja reactiva. Contiene las 66 páginas ilustradas del edificio sin séptimo piso y la portada oficial de Charly García. Advertencia: una vez abierto, no puede devolverse.
+            </p>
+            <ul class="specs-list">
+              <li><strong>FORMATO:</strong> Tapa dura cosida con hilo rojo // 66 págs.</li>
+              <li><strong>ESTADO:</strong> Sin censura // Archivo recuperado</li>
+              <li><strong>STOCK ACTUAL:</strong> 07 unidades restantes</li>
+            </ul>
+          </div>
+
+          <div class="purchase-box">
+            <div class="price-row">
+              <span class="price-label">PRECIO DEL EJEMPLAR:</span>
+              <span class="main-price">$26.67</span>
+            </div>
+            <button type="button" class="btn-cart-brutal" onclick="addToCart('COMIC SIX SEVEN (EDICIÓN SANGRIENTA)')">
+              † AÑADIR AL CARRITO †
+            </button>
+            <div id="cart-msg" class="cart-feedback"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. VENTAS CRUZADAS (STICKERS, DISCO BANDA SONORA Y PINES) -->
+      <section id="tienda" class="cross-sell-section">
+        <div class="section-header">
+          <h3>// ARTEFACTOS VINCULADOS [VENTAS CRUZADAS]</h3>
+          <span>COMPLETA EL RITUAL ANTES DE QUE CIERRE EL ARCHIVO</span>
+        </div>
+
+        <div class="merch-grid">
+          <!-- Producto 1: Disco Banda Sonora -->
+          <article class="merch-card">
+            <div>
+              <div class="merch-visual">
+                <span class="merch-tag">VINILO / CD</span>
+                <svg width="95" height="95" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="45" fill="#0d0000" stroke="#ff0000" stroke-width="2"/>
+                  <circle cx="50" cy="50" r="32" fill="none" stroke="#660000" stroke-width="1" stroke-dasharray="4 2"/>
+                  <circle cx="50" cy="50" r="22" fill="none" stroke="#8a0000" stroke-width="1"/>
+                  <circle cx="50" cy="50" r="14" fill="#990000"/>
+                  <circle cx="50" cy="50" r="4" fill="#000000"/>
+                  <line x1="15" y1="20" x2="80" y2="85" stroke="#ff0000" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <h4>DISCO BANDA SONORA (OST)</h4>
+              <p>13 cortes de rock distorsionado, cintas invertidas y ruido industrial para acompañar la lectura del cómic.</p>
+            </div>
+            <div class="merch-footer">
+              <div class="merch-price-line">
+                <span class="price-label">PRECIO:</span>
+                <span class="merch-price">$18.67</span>
+              </div>
+              <button type="button" class="btn-merch-add" onclick="addToCart('DISCO BANDA SONORA (OST)')">
+                + AÑADIR AL CARRITO
+              </button>
+            </div>
+          </article>
+
+          <!-- Producto 2: Stickers -->
+          <article class="merch-card">
+            <div>
+              <div class="merch-visual">
+                <span class="merch-tag">PACK STICKERS</span>
+                <svg width="95" height="95" viewBox="0 0 100 100">
+                  <polygon points="50,10 90,82 10,82" fill="#140000" stroke="#ff0000" stroke-width="2"/>
+                  <circle cx="50" cy="55" r="12" fill="none" stroke="#ff0000" stroke-width="2"/>
+                  <circle cx="50" cy="55" r="4" fill="#ff0000"/>
+                  <text x="36" y="77" fill="#ff1a1a" font-size="9" font-family="monospace">SNM-67</text>
+                </svg>
+              </div>
+              <h4>SET DE STICKERS MALDITOS</h4>
+              <p>6 calcomanías de vinilo negro y rojo sangre con el brazalete SNM, ojos del pasillo y sellos censurados.</p>
+            </div>
+            <div class="merch-footer">
+              <div class="merch-price-line">
+                <span class="price-label">PRECIO:</span>
+                <span class="merch-price">$6.66</span>
+              </div>
+              <button type="button" class="btn-merch-add" onclick="addToCart('SET DE STICKERS MALDITOS')">
+                + AÑADIR AL CARRITO
+              </button>
+            </div>
+          </article>
+
+          <!-- Producto 3: Pines -->
+          <article class="merch-card">
+            <div>
+              <div class="merch-visual">
+                <span class="merch-tag">PINES METAL</span>
+                <svg width="95" height="95" viewBox="0 0 100 100">
+                  <rect x="25" y="25" width="50" height="50" transform="rotate(45 50 50)" fill="#1a0000" stroke="#ff0000" stroke-width="2.5"/>
+                  <text x="33" y="55" fill="#ff0000" font-size="18" font-weight="bold" font-family="monospace">67</text>
+                  <line x1="30" y1="30" x2="70" y2="70" stroke="#8a0000" stroke-width="1"/>
+                </svg>
+              </div>
+              <h4>PINES METÁLICOS "PISO 67"</h4>
+              <p>Par de pines esmaltados en acabado sangre seca con broche metálico. Réplica de las puertas clausuradas.</p>
+            </div>
+            <div class="merch-footer">
+              <div class="merch-price-line">
+                <span class="price-label">PRECIO:</span>
+                <span class="merch-price">$11.00</span>
+              </div>
+              <button type="button" class="btn-merch-add" onclick="addToCart('PINES METÁLICOS PISO 67')">
+                + AÑADIR AL CARRITO
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- 5. PIE DE PÁGINA -->
+    <footer>
+      <div class="footer-grid">
+        <div>
+          <strong>COMIC SIX SEVEN // CHARLY GARCÍA ARCHIVO SANGRIENTO</strong><br>
+          <span>Distribución subterránea digitalizada. Prohibida su lectura en voz alta.</span>
+        </div>
+        <div class="footer-links">
+          <a href="#">Aviso Legal</a>
+          <a href="#">Protocolo SNM</a>
+          <a href="#">Envíos Sin Remitente</a>
+          <a href="#">Reportar Anomalía</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 1998 - 2026 COMIC SIX SEVEN. TODOS LOS DERECHOS REVOCADOS.</span>
+        <span>REGISTRO DE SERVIDOR: 00:67:00</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    let count = 0;
+    function addToCart(item) {
+      count++;
+      document.getElementById('cart-count').textContent = count;
+      const msg = document.getElementById('cart-msg');
+      msg.textContent = `[!] "${item}" SELLADO EN TU CARRITO (${count})`;
+    }
+  </script>
+
+</body>
+</html>
